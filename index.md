@@ -19,4 +19,4 @@ Welcome to **RDR2 Guide**. By downloading or using the app, these terms will aut
 - Usage of the application is also governed by Apple's standard Licensed Application End User License Agreement: [Apple Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
 
 ### 4. Contact
-If you have any questions regarding these Terms, please contact us.
+If you have any questions regarding these Terms, please contact us here maasvemesai@gmail.com
