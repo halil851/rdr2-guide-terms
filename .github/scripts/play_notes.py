@@ -50,10 +50,10 @@ def sync():
             print(country, "lookup failed", exc)
             continue
         print(country, version, len(body), "characters")
-        versions.setdefault(version, body)
-        if body:
+        # Regional caches can serve different releases. Keep the first nonempty
+        # English notes per version, then pick the newest version across regions.
+        if not versions.get(version):
             versions[version] = body
-            break
     if not versions:
         raise RuntimeError("No valid Play responses")
     key = lambda v: tuple(map(int, v.split(".")))
