@@ -1,5 +1,5 @@
 """Publish only public listing notes. No Play Console credentials required."""
-import concurrent.futures
+from datetime import datetime, timezone
 import html
 import json
 from pathlib import Path
@@ -7,7 +7,6 @@ import re
 import urllib.request
 
 PACKAGE = "com.halildikisli.rdr2guide"
-LOCALES = "en-US tr-TR de-DE fr-FR es-ES es-419 it-IT ja-JP ko-KR pl-PL pt-BR ar-SA zh-Hans".split()
 OUTPUT = Path("android-release-notes.json")
 
 
@@ -35,11 +34,8 @@ def parse(page, package=PACKAGE):
     return version, html.unescape(re.sub(r"<[^>]+>", "", body)).strip()[:2000]
 
 
-def fetch(locale):
-    lang, region = locale.split("-")
-    country = {"419": "MX", "Hans": "TW"}.get(region, region)
-    language = locale if locale in ("es-419", "zh-Hans", "pt-BR") else lang
-    url = f"https://play.google.com/store/apps/details?id={PACKAGE}&hl={language}&gl={country}"
+def fetch(country):
+    url = f"https://play.google.com/store/apps/details?id={PACKAGE}&hl=en&gl={country}"
     with urllib.request.urlopen(url, timeout=20) as response:
         return parse(response.read().decode("utf-8"))
 
@@ -47,28 +43,31 @@ def fetch(locale):
 def sync():
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     versions = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        tasks = {tag: pool.submit(fetch, tag) for tag in LOCALES}
-        for tag, task in tasks.items():
-            try:
-                version, body = task.result()
-            except Exception as exc:
-                print(tag, "lookup failed", exc)
-                continue
-            print(tag, version, len(body), "characters")
-            versions.setdefault(version, {})
-            if body:
-                versions[version][tag] = body
+    for country in ("US", "GB", "TR"):
+        try:
+            version, body = fetch(country)
+        except Exception as exc:
+            print(country, "lookup failed", exc)
+            continue
+        print(country, version, len(body), "characters")
+        versions.setdefault(version, body)
+        if body:
+            versions[version] = body
+            break
     if not versions:
         raise RuntimeError("No valid Play responses")
     key = lambda v: tuple(map(int, v.split(".")))
     latest = max(versions, key=key)
     if previous and key(previous["version"]) > key(latest):
         return
-    notes = previous["notes"] if previous.get("version") == latest else {}
-    notes.update(versions[latest])
-    result = {"version": latest, "notes": notes}
+    body = versions[latest]
+    if not body and previous.get("version") == latest:
+        body = previous["notes"].get("en-US", "")
+    result = {"version": latest, "notes": {"en-US": body} if body else {}}
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    # A monthly record makes prolonged gaps in successful checks visible.
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    Path(".github/play-check.txt").write_text(f"{month}  {PACKAGE}  {latest}\n")
 
 
 if __name__ == "__main__":

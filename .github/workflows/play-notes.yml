@@ -20,7 +20,7 @@ jobs:
       - run: python3 .github/scripts/play_notes.py
       - name: Publish changed notes
         run: |
-          git add android-release-notes.json
+          git add android-release-notes.json .github/play-check.txt
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
