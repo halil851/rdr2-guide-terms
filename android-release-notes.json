@@ -1,4 +1,6 @@
 {
-  "notes": {},
+  "notes": {
+    "en-US": "• Search crafting materials and filter by vendor or material type.\n• See which materials you still need and which items are ready to craft.\n• Use the new shortcut to open your tracked items."
+  },
   "version": "1.5"
 }
