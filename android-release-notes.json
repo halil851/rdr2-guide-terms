@@ -1,6 +1,6 @@
 {
   "notes": {
-    "en-US": "• Search crafting materials and filter by vendor or material type.\n• See which materials you still need and which items are ready to craft.\n• Use the new shortcut to open your tracked items."
+    "en-US": "• Find equipment, cigarette cards and more points of interest on the map.\n• Jump straight to the map from detail pages and keep track of the materials you need for crafting.\n• We improved search and collection tracking, updated translations and fixed a few bugs."
   },
-  "version": "1.5"
+  "version": "2.0"
 }
